@@ -47,13 +47,24 @@ function renderPage(data, slug = "", body) {
   const href = (dest = "", hash = "") => path(pagePath(lang, dest)) + hash;
   const altLang = lang === "en" ? "ru" : "en";
   const pic = (key, alt, classes = "", lazy = true) => `<img class="${classes}" src="${path("assets/" + assets[key])}" alt="${t(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ""}>`;
-  const nav = () => ["about", ...pageSlugs].map(dest => `<a href="${href(dest)}"${slug === dest ? ' aria-current="page"' : ""}>${t(pageLabel(data, dest))}</a>`).join("");
+  const navLink = dest => `<a href="${href(dest)}"${slug === dest ? ' aria-current="page"' : ""}>${t(pageLabel(data, dest))}</a>`;
+  const catalogue = `<details class="nav-catalogue" data-catalogue-menu>
+      <summary>${t(data.catalog)}</summary>
+      <ul class="nav-catalogue-links">
+        ${["relay", "indicators", "stickers"].map(dest => `<li>${navLink(dest)}</li>`).join("")}
+        ${data.shopCategories.map(([slug, label]) => `<li><a href="${catalogueOrigin + slug}">${t(label)} <span aria-hidden="true">↗</span></a></li>`).join("")}
+        <li class="nav-catalogue-shop">${navLink("shop")}</li>
+      </ul>
+    </details>`;
+  const navOrder = ["about", ...pageSlugs];
+  const headerLinks = navOrder.map(dest => dest === "shop" ? catalogue : navLink(dest)).join("");
+  const footerLinks = navOrder.map(navLink).join("");
   const logo = lazy => `<a class="brand" href="${href()}" aria-label="${t(data.name)}">${pic("brand", data.name, "", lazy)}</a>`;
   const pageTitle = slug ? `${pageLabel(data, slug)} | ${data.name}` : `${data.homeTitle} | ${data.name}`;
   const meta = !slug ? data.homeIntro : slug === "about" ? data.intro : data.products[slug]?.summary ?? `${pageLabel(data, slug)} - ${data.name}`;
   const header = `<header class="masthead wrap">
     ${logo(false)}
-    <nav class="nav" aria-label="${lang === "ru" ? "Основная навигация" : "Main navigation"}">${nav()}</nav>
+    <nav class="nav" aria-label="${lang === "ru" ? "Основная навигация" : "Main navigation"}">${headerLinks}</nav>
     <a class="language" lang="${altLang}" hreflang="${altLang}" href="${path(pagePath(altLang, slug))}" aria-label="${altLang === "en" ? "English" : "Русский"}">${altLang.toUpperCase()}</a>
     <a class="button header-contact" href="${href("", "#contact")}">${t(data.contact)}</a>
   </header>`;
@@ -61,7 +72,7 @@ function renderPage(data, slug = "", body) {
     <div>${logo(true)}</div>
     <div><h2>${t(data.addressLabel)}</h2><p>${t(data.address)}</p><h2>${t(data.hoursLabel)}</h2><p>${t(data.hours)}</p></div>
     <div><h2>${t(data.emailLabel)}</h2><p><a href="mailto:${email}">${email}</a></p><h2>${t(data.phoneLabel)}</h2><p><a href="tel:+79051111280">+7 905 111-12-80</a></p></div>
-    <nav class="footer-nav" aria-label="${lang === "ru" ? "Разделы сайта" : "Site sections"}">${nav()}</nav>
+    <nav class="footer-nav" aria-label="${lang === "ru" ? "Разделы сайта" : "Site sections"}">${footerLinks}</nav>
   </div></footer>`;
   const ctx = { t, href, pic };
   const output = `<!doctype html>

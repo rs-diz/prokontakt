@@ -2,6 +2,20 @@ function prepareEmail(recipient, subject, body) {
   location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+const catalogueMenu = document.querySelector("[data-catalogue-menu]");
+if (catalogueMenu) {
+  document.addEventListener("click", event => {
+    if (catalogueMenu.open && !catalogueMenu.contains(event.target)) catalogueMenu.open = false;
+  });
+  catalogueMenu.addEventListener("keydown", event => {
+    if (event.key === "Escape" && catalogueMenu.open) {
+      event.preventDefault();
+      catalogueMenu.open = false;
+      catalogueMenu.querySelector("summary").focus();
+    }
+  });
+}
+
 for (const gallery of document.querySelectorAll("[data-gallery]")) {
   const strip = gallery.querySelector(".document-strip");
   for (const button of gallery.querySelectorAll("[data-scroll]")) {
