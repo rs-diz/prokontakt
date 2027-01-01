@@ -75,12 +75,6 @@ export const ru = {
   explore: "Подробнее",
   catalog: "Каталог",
   shopCatalogue: "Каталог для металлообработки",
-  shopCategories: [
-    ["zapchacti", "Запчасти"],
-    ["rezh", "Режущий инструмент"],
-    ["stanki", "Станки"],
-    ["osnactka", "Оснастка"]
-  ],
   orderIntro: "Выберите товар и укажите количество. Стоимость и наличие уточнит «Проконтакт».",
   order: "Запросить цену",
   cart: "Ваша заявка",
@@ -179,12 +173,6 @@ export const en = {
   explore: "Learn more",
   catalog: "Catalogue",
   shopCatalogue: "Metalworking catalogue",
-  shopCategories: [
-    ["zapchacti", "Spare parts"],
-    ["rezh", "Cutting tools"],
-    ["stanki", "Machine tools"],
-    ["osnactka", "Tooling and workholding"]
-  ],
   orderIntro: "Choose a product and enter the quantity. Prokontakt will confirm prices and availability.",
   order: "Request a quote",
   cart: "Your enquiry",

@@ -2,6 +2,7 @@ import { cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { en, ru } from "./content.mjs";
+import { industrial, industrialContacts, industrialRoutes } from "./industrial-content.mjs";
 
 const source = dirname(fileURLToPath(import.meta.url));
 const inRepository = basename(source) === "scripts";
@@ -9,6 +10,7 @@ const target = inRepository ? dirname(source) : join(source, "prokontakt");
 const assets = {
   brand: "logo.png",
   cabinet: "cabinet.jpg",
+  machine: "metalworking-hero.webp",
   hero: "6ddf34ceb9a902ff.png",
   relay: "42dd78f44ab04922.png",
   indicators: "dbe073901a90ac95.png",
@@ -23,10 +25,12 @@ const assets = {
 const pageSlugs = ["relay", "indicators", "kaktus", "shop", "documentation"];
 const pageLabel = (data, slug) => ({
   about: data.about,
+  energy: industrial[data.lang].energy,
+  "energy-about": industrial[data.lang].energy,
+  contacts: industrial[data.lang].contacts,
   stickers: data.products.stickers.title
-})[slug] ?? data.nav[pageSlugs.indexOf(slug)];
-const email = "procontact01@gmail.com";
-const catalogueOrigin = "https://procontakt.ru/";
+})[slug] ?? industrial[data.lang].categories[slug]?.title ?? data.nav[pageSlugs.indexOf(slug)];
+const { email, phone, phoneHref } = industrialContacts;
 const quote = value => String(value).replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[char]);
@@ -41,6 +45,7 @@ const hrefFrom = (from, to) => relative(dirname(from), to).replaceAll("\\", "/")
 
 function renderPage(data, slug = "", body) {
   const { lang } = data;
+  const metal = industrial[lang];
   const t = value => copy(value, lang);
   const from = pagePath(lang, slug);
   const path = href => hrefFrom(from, href);
@@ -51,30 +56,31 @@ function renderPage(data, slug = "", body) {
   const catalogue = `<details class="nav-catalogue" data-catalogue-menu>
       <summary>${t(data.catalog)}</summary>
       <ul class="nav-catalogue-links">
+        ${industrialRoutes.slice(0, 4).map(dest => `<li>${navLink(dest)}</li>`).join("")}
         ${["relay", "indicators", "stickers"].map(dest => `<li>${navLink(dest)}</li>`).join("")}
-        ${data.shopCategories.map(([slug, label]) => `<li><a href="${catalogueOrigin + slug}">${t(label)} <span aria-hidden="true">↗</span></a></li>`).join("")}
+        <li>${navLink("kaktus")}</li>
         <li class="nav-catalogue-shop">${navLink("shop")}</li>
       </ul>
     </details>`;
-  const navOrder = ["about", ...pageSlugs];
+  const navOrder = ["about", "shop", "energy", "documentation", "contacts"];
   const headerLinks = navOrder.map(dest => dest === "shop" ? catalogue : navLink(dest)).join("");
   const footerLinks = navOrder.map(navLink).join("");
   const logo = lazy => `<a class="brand" href="${href()}" aria-label="${t(data.name)}">${pic("brand", data.name, "", lazy)}</a>`;
-  const pageTitle = slug ? `${pageLabel(data, slug)} | ${data.name}` : `${data.homeTitle} | ${data.name}`;
-  const meta = !slug ? data.homeIntro : slug === "about" ? data.intro : data.products[slug]?.summary ?? `${pageLabel(data, slug)} - ${data.name}`;
+  const pageTitle = slug ? `${pageLabel(data, slug)} | ${data.name}` : `${metal.homeTitle} | ${data.name}`;
+  const meta = !slug ? metal.homeIntro : slug === "about" ? metal.company : metal.categories[slug]?.intro ?? data.products[slug]?.summary ?? `${pageLabel(data, slug)} - ${data.name}`;
   const header = `<header class="masthead wrap">
     ${logo(false)}
     <nav class="nav" aria-label="${lang === "ru" ? "Основная навигация" : "Main navigation"}">${headerLinks}</nav>
     <a class="language" lang="${altLang}" hreflang="${altLang}" href="${path(pagePath(altLang, slug))}" aria-label="${altLang === "en" ? "English" : "Русский"}">${altLang.toUpperCase()}</a>
-    <a class="button header-contact" href="${href("", "#contact")}">${t(data.contact)}</a>
+    <a class="button header-contact" href="${href("contacts")}">${t(data.contact)}</a>
   </header>`;
   const footer = `<footer class="footer"><div class="wrap footer-grid">
     <div>${logo(true)}</div>
-    <div><h2>${t(data.addressLabel)}</h2><p>${t(data.address)}</p><h2>${t(data.hoursLabel)}</h2><p>${t(data.hours)}</p></div>
-    <div><h2>${t(data.emailLabel)}</h2><p><a href="mailto:${email}">${email}</a></p><h2>${t(data.phoneLabel)}</h2><p><a href="tel:+79051111280">+7 905 111-12-80</a></p></div>
+    <div><h2>${t(metal.kazanLabel)}</h2><p>${t(metal.kazan)}</p><h2>${t(metal.moscowLabel)}</h2><p>${t(metal.moscow)}</p></div>
+    <div><h2>${t(data.emailLabel)}</h2><p><a href="mailto:${email}">${email}</a></p><h2>${t(data.phoneLabel)}</h2><p><a href="tel:${phoneHref}">${phone}</a></p></div>
     <nav class="footer-nav" aria-label="${lang === "ru" ? "Разделы сайта" : "Site sections"}">${footerLinks}</nav>
   </div></footer>`;
-  const ctx = { t, href, pic };
+  const ctx = { t, href, pic, metal };
   const output = `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -112,8 +118,8 @@ function documentGallery(data, { t, pic }) {
   </div>`;
 }
 
-function about(data, ctx, header) {
-  const { t, href, pic } = ctx;
+function energyAbout(data, ctx, header) {
+  const { t, pic } = ctx;
   const { experienceDetails: [finding, causes, causeList, result] } = data;
   return `<div class="about-page">
     <div class="inner-header">${header}</div>
@@ -121,7 +127,7 @@ function about(data, ctx, header) {
       <div class="about-hero">
       ${pic("hero", "", "hero-photo", false)}
       <section class="hero wrap" aria-labelledby="main-title">
-        <h1 id="main-title">${t(data.title)}</h1>
+        <h1 id="main-title">${t(ctx.metal.energy)}</h1>
         <p class="hero-intro">${t(data.intro)}</p>
         <a class="button" href="#contact">${t(data.contact)}</a>
         <dl class="stats">${data.stats.map(([term, desc]) => `<div><dt>${t(term)}</dt><dd>${t(desc)}</dd></div>`).join("")}</dl>
@@ -157,7 +163,7 @@ function about(data, ctx, header) {
   </div>`;
 }
 
-function home(data, ctx, header) {
+function energyHome(data, ctx, header) {
   const { t, href, pic } = ctx;
   const productOrder = ["relay", "indicators", "stickers"];
   return `<div class="inner-header">${header}</div>
@@ -188,16 +194,96 @@ function home(data, ctx, header) {
       </div></section>
       <section class="section-pad home-proof"><div class="wrap">
         <h2>${t(data.experience)}</h2><p class="lead">${t(data.experienceDetails[0])}</p>
-        <a class="text-link" href="${href("about")}">${t(data.about)}</a>
+        <a class="text-link" href="${href("energy-about")}">${t(data.about)}</a>
         <h3>${t(data.trusted)}</h3>${pic("clients", data.logosAlt, "client-logos")}
         <h3>${t(data.documents)}</h3>${documentGallery(data, ctx)}
         <a class="text-link" href="${href("documentation")}">${t(data.nav[4])}</a>
       </div></section>
       <section class="wrap section-pad direct-contact" id="contact">
         <h2>${t(data.talk)}</h2><p>${t(data.hours)}</p>
-        <p><a href="mailto:${email}">${email}</a></p><p><a href="tel:+79051111280">+7 905 111-12-80</a></p>
+        <p><a href="mailto:${email}">${email}</a></p><p><a href="tel:${phoneHref}">${phone}</a></p>
         <a class="button" href="mailto:${email}">${t(data.writeUs)}</a>
       </section>
+    </main>`;
+}
+
+function contactDetails(data, {t, metal}) {
+  return `<div class="contact-grid">
+    <div><h3>${t(metal.kazanLabel)}</h3><p>${t(metal.kazan)}</p></div>
+    <div><h3>${t(metal.moscowLabel)}</h3><p>${t(metal.moscow)}</p></div>
+    <div><h3>${t(metal.contacts)}</h3><p><a href="tel:${phoneHref}">${phone}</a></p><p><a href="mailto:${email}">${email}</a></p></div>
+  </div>`;
+}
+
+function industrialCatalogue({t, href, metal}, routes = industrialRoutes.slice(0, 4)) {
+  return `<ul class="industrial-catalogue">${routes.map(slug => {
+    const category = metal.categories[slug];
+    return `<li><a href="${href(slug)}">
+      <span><strong>${t(category.title)}</strong><small>${t(category.tag)}</small></span>
+      <span class="industrial-category-arrow" aria-hidden="true">→</span>
+    </a></li>`;
+  }).join("")}</ul>`;
+}
+
+function industrialHome(data, ctx, header) {
+  const { t, href, pic, metal } = ctx;
+  return `<div class="inner-header">${header}</div>
+    <main id="main">
+      <section class="home-hero industrial-hero">
+        ${pic("machine", "", "cabinet-photo", false)}
+        <div class="wrap home-hero-copy">
+          <div class="hero-marker" aria-hidden="true"></div>
+          <h1>${t(metal.homeTitle)}</h1><p class="lead">${t(metal.homeIntro)}</p>
+          <div class="actions">
+            <a class="button button-ice" href="#catalogue">${t(metal.viewCatalogue)} <span aria-hidden="true">→</span></a>
+            <a class="button button-outline" href="#contact">${t(data.contact)} <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+      <section class="wrap section-pad industrial-advantages">
+        <h2>${t(metal.advantages)}</h2>
+        <div class="protection-grid">${metal.benefits.map(([title, detail]) => `<article><h3>${t(title)}</h3><p>${t(detail)}</p></article>`).join("")}</div>
+      </section>
+      <section class="protection section-pad"><div class="wrap">
+        <h2>${t(data.about)}</h2><p class="lead industrial-section-copy">${t(metal.company)}</p>
+        <a class="button button-outline" href="${href("about")}">${t(data.explore)} <span aria-hidden="true">→</span></a>
+      </div></section>
+      <section id="catalogue" class="wrap section-pad">
+        <h2>${t(data.catalog)}</h2>${industrialCatalogue(ctx)}
+      </section>
+      <section id="contact" class="section-pad home-proof"><div class="wrap">
+        <h2>${t(metal.questions)}</h2>
+        <p class="lead">${t(metal.contactLead)}</p>
+        <a class="button" href="mailto:${email}">${t(metal.request)}</a>
+        ${contactDetails(data, ctx)}
+      </div></section>
+    </main>`;
+}
+
+function industrialPage(data, ctx, header, slug) {
+  const { t, href, metal } = ctx;
+  const category = metal.categories[slug];
+  const title = category?.title ?? pageLabel(data, slug);
+  const groups = category?.groups ?? (slug === "about" ? metal.companyServices : []);
+  const lead = category?.intro ?? (slug === "about" ? metal.company : metal.contactLead);
+  return `<div class="inner-header">${header}</div>
+    <main id="main" class="industrial-page">
+      <section class="protection section-pad"><div class="wrap">
+        <h1>${t(title)}</h1><p class="lead industrial-section-copy">${t(lead)}</p>
+        <a class="button button-ice" href="mailto:${email}">${t(metal.request)} <span aria-hidden="true">→</span></a>
+      </div></section>
+      ${groups.length ? `<section class="wrap section-pad">
+        <h2>${t(category ? metal.assortment : metal.services)}</h2>
+        <div class="industrial-groups">${groups.map(([name, text, items]) => `<article>
+          <h3>${t(name)}</h3><p>${t(text)}</p>
+          ${items ? `<ul>${items.map(item => `<li>${t(item)}</li>`).join("")}</ul>` : ""}
+        </article>`).join("")}</div>
+        ${slug === "osnactka" ? `<a class="text-link" href="${href("roehm")}">RÖHM <span aria-hidden="true">→</span></a>` : ""}
+      </section>` : ""}
+      ${slug === "contacts" ? `<section class="wrap section-pad">${contactDetails(data, ctx)}</section>` : ""}
+      ${category ? `<section class="home-proof section-pad"><div class="wrap">
+        <h2>${t(metal.related)}</h2>${industrialCatalogue(ctx, industrialRoutes.slice(0, 4).filter(route => route !== slug))}
+      </div></section>` : ""}
     </main>`;
 }
 
@@ -232,7 +318,7 @@ function inner(data, ctx, header, slug) {
       <section class="shop-catalogue" aria-labelledby="shop-catalogue-title">
         <h2 id="shop-catalogue-title">${t(data.shopCatalogue)}</h2>
         <ul class="shop-catalogue-links">
-          ${data.shopCategories.map(([slug, label]) => `<li><a href="${catalogueOrigin + slug}">${t(label)} <span aria-hidden="true">↗</span></a></li>`).join("")}
+          ${industrialRoutes.slice(0, 4).map(dest => `<li><a href="${href(dest)}">${t(pageLabel(data, dest))} <span aria-hidden="true">→</span></a></li>`).join("")}
         </ul>
       </section>` : ""}
     </main>`;
@@ -254,8 +340,12 @@ if (!inRepository) {
 }
 writeFileSync(join(target, ".nojekyll"), "");
 for (const content of [ru, en]) {
-  renderPage(content, "", home);
-  renderPage(content, "about", about);
+  renderPage(content, "", industrialHome);
+  renderPage(content, "energy", energyHome);
+  renderPage(content, "energy-about", energyAbout);
+  for (const slug of ["about", "contacts", ...industrialRoutes]) {
+    renderPage(content, slug, (data, ctx, header) => industrialPage(data, ctx, header, slug));
+  }
   for (const slug of [...pageSlugs, "stickers"]) {
     renderPage(content, slug, (data, ctx, header) => inner(data, ctx, header, slug));
   }

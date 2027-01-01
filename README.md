@@ -6,6 +6,13 @@
 |---|---|---|
 | Главная | / | /en/ |
 | О компании | /about/ | /en/about/ |
+| Контакты | /contacts/ | /en/contacts/ |
+| Режущий инструмент | /rezh/ | /en/rezh/ |
+| Станки | /stanki/ | /en/stanki/ |
+| Запчасти | /zapchacti/ | /en/zapchacti/ |
+| Оснастка | /osnactka/ | /en/osnactka/ |
+| RÖHM | /roehm/ | /en/roehm/ |
+| Энергобезопасность | /energy/ | /en/energy/ |
 | Реле контроля | /relay/ | /en/relay/ |
 | Термоиндикаторные наклейки | /indicators/ | /en/indicators/ |
 | Пиростикеры | /stickers/ | /en/stickers/ |
@@ -13,7 +20,7 @@
 | Магазин | /shop/ | /en/shop/ |
 | Документация | /documentation/ | /en/documentation/ |
 
-Тексты двух языков находятся в scripts/content.mjs, шаблоны - в scripts/build.mjs, стили, изображения и браузерный сценарий - в assets/.
+Тексты двух языков находятся в scripts/content.mjs и scripts/industrial-content.mjs, шаблоны - в scripts/build.mjs, стили, изображения и браузерный сценарий - в assets/.
 
 После правок текстов или шаблонов обнови HTML командой `node scripts/build.mjs`. Для просмотра открой index.html или запусти статический HTTP-сервер в корне репозитория.
 
