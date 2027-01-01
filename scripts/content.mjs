@@ -37,8 +37,6 @@ export const ru = {
   ecosystem: "Экосистема продуктов для защиты от аварий и пожаров, связанных с деградацией и перегревом контактов и соединений",
   method: "Комплексный метод раннего выявления перегрева сочетает термоиндикаторы, автоматический дистанционный контроль температуры и автономные установки пожаротушения.",
   benefits: ["Повышение культуры диагностики и эксплуатации", "Контроль состояния контактных соединений", "Дополнительная защита оборудования", "Контроль в момент пиковых и импульсивных нагрузок"],
-  applications: "Области применения:",
-  applicationsIntro: "Сочетание систем контроля перегрева помогает обеспечить надёжную работу оборудования и безопасность сотрудников при осмотре и обслуживании.",
   products: {
     indicators: {
       title: "Термоиндикаторные наклейки",
@@ -76,6 +74,13 @@ export const ru = {
   phoneLabel: "Телефон",
   explore: "Подробнее",
   catalog: "Каталог",
+  shopCatalogue: "Каталог для металлообработки",
+  shopCategories: [
+    ["zapchacti", "Запчасти"],
+    ["rezh", "Режущий инструмент"],
+    ["stanki", "Станки"],
+    ["osnactka", "Оснастка"]
+  ],
   orderIntro: "Выберите товар и укажите количество. Стоимость и наличие уточнит «Проконтакт».",
   order: "Запросить цену",
   cart: "Ваша заявка",
@@ -136,8 +141,6 @@ export const en = {
   ecosystem: "An integrated product range for protecting against failures and fires caused by deteriorating and overheating electrical connections",
   method: "The early detection approach combines temperature indicators, automatic remote temperature monitoring and standalone fire suppression units.",
   benefits: ["Improved inspection and maintenance practices", "Monitoring of electrical connections", "Additional equipment protection", "Monitoring during peak and transient loads"],
-  applications: "Applications:",
-  applicationsIntro: "Combining overheating detection methods helps sustain reliable equipment operation and protect staff during inspections and maintenance.",
   products: {
     indicators: {
       title: "Temperature indicator labels",
@@ -175,6 +178,13 @@ export const en = {
   phoneLabel: "Phone",
   explore: "Learn more",
   catalog: "Catalogue",
+  shopCatalogue: "Metalworking catalogue",
+  shopCategories: [
+    ["zapchacti", "Spare parts"],
+    ["rezh", "Cutting tools"],
+    ["stanki", "Machine tools"],
+    ["osnactka", "Tooling and workholding"]
+  ],
   orderIntro: "Choose a product and enter the quantity. Prokontakt will confirm prices and availability.",
   order: "Request a quote",
   cart: "Your enquiry",

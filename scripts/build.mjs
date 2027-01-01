@@ -26,6 +26,7 @@ const pageLabel = (data, slug) => ({
   stickers: data.products.stickers.title
 })[slug] ?? data.nav[pageSlugs.indexOf(slug)];
 const email = "procontact01@gmail.com";
+const catalogueOrigin = "https://procontakt.ru/";
 const quote = value => String(value).replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[char]);
@@ -102,7 +103,7 @@ function documentGallery(data, { t, pic }) {
 
 function about(data, ctx, header) {
   const { t, href, pic } = ctx;
-  const { products, experienceDetails: [finding, causes, causeList, result] } = data;
+  const { experienceDetails: [finding, causes, causeList, result] } = data;
   return `<div class="about-page">
     <div class="inner-header">${header}</div>
     <main id="main">
@@ -123,14 +124,6 @@ function about(data, ctx, header) {
         <h2>${t(data.ecosystem)}</h2>
         <p class="lead">${t(data.method)}</p>
         <ul class="benefits">${data.benefits.map(benefit => `<li>${t(benefit)}</li>`).join("")}</ul>
-      </div></section>
-      <section class="applications panel-gray"><div class="wrap">
-        <h2>${t(data.applications)}</h2><p class="applications-intro">${t(data.applicationsIntro)}</p>
-        ${Object.entries(products).map(([key, product]) => `<article class="application application-${key}">
-          <div class="application-copy"><h3>${t(product.title)}</h3><p>${t(product.summary)}</p>${uses(product, t)}
-            <a class="text-link" href="${href(key)}">${t(data.explore)}</a></div>
-          <figure>${pic(key, product.title)}</figure>
-        </article>`).join("")}
       </div></section>
       <section class="experience wrap"><h2>${t(data.experience)}</h2>
         <div class="experience-grid"><div>${pic("rule", "", "rule")}<p>${t(data.result)}</p></div>
@@ -224,7 +217,13 @@ function inner(data, ctx, header, slug) {
           <p data-empty>${t(data.empty)}</p><ul data-items aria-live="polite"></ul>
           <button class="button" type="submit" disabled>${t(data.submit)}</button><p class="mail-note">${t(data.mailNote)}</p>
         </div>
-      </form>` : ""}
+      </form>
+      <section class="shop-catalogue" aria-labelledby="shop-catalogue-title">
+        <h2 id="shop-catalogue-title">${t(data.shopCatalogue)}</h2>
+        <ul class="shop-catalogue-links">
+          ${data.shopCategories.map(([slug, label]) => `<li><a href="${catalogueOrigin + slug}">${t(label)} <span aria-hidden="true">↗</span></a></li>`).join("")}
+        </ul>
+      </section>` : ""}
     </main>`;
 }
 
